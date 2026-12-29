@@ -6,9 +6,9 @@ It is the test that the [knowledge-graph](../knowledge-graph/README.md) skill's 
 
 ## Intro video
 
-A 2 minute 15 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 24 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/312b6ae4-0bc2-4236-8ea0-66be971c8efc
+https://github.com/user-attachments/assets/9e24a0ec-5487-4827-b563-ab76c798b025
 
 ## Blog post
 

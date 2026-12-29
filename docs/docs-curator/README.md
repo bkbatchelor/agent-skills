@@ -6,9 +6,9 @@ The skill finds duplicates and outdated revisions. It flags documents that contr
 
 ## Intro video
 
-A 2 minute 20 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 56 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/41fc722f-7c15-4f33-9a33-988448213a1a
+https://github.com/user-attachments/assets/b68b3122-ff91-41b4-b568-9ba0178536f1
 
 ## Blog post
 

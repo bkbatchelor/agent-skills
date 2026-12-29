@@ -4,9 +4,9 @@ Turns Mermaid diagrams into SVG files. Mermaid is a text format for describing d
 
 ## Intro video
 
-A 2 minute 15 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 32 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/9d325701-54a5-481c-a1cd-4110c20550de
+https://github.com/user-attachments/assets/e98c91db-b913-4059-9230-a81ebd084e5e
 
 ## Triggers
 

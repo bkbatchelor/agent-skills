@@ -8,9 +8,9 @@ You do not have to summarize an old chat, choose source files, create a state fi
 
 ## Intro video
 
-A 2 minute 12 second introduction with voice-over: how the skill saves tokens, what you need, two made-up examples and its limits.
+A 3 minute introduction with voice-over: how the skill saves tokens, what you need, two made-up examples and its limits.
 
-https://github.com/user-attachments/assets/12cf5e15-84e2-412b-804b-07f05c7e509e
+https://github.com/user-attachments/assets/d6618c2b-c8a1-4604-918c-29d88778b58e
 
 A longer plain-English write-up of what the skill does, with a made-up worked example: [Keep a long AI job cheap by reading less and counting with code](../../blog/token-saver.md).
 

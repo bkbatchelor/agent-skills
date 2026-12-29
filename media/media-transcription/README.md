@@ -6,9 +6,9 @@ See [Turn a recording into a transcript and captions](../../blog/media-transcrip
 
 ## Intro video
 
-A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 43 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/d940a257-14c5-452a-a7e6-006e11524c84
+https://github.com/user-attachments/assets/672bd0a5-e3b6-4704-8cc9-9546bcfea1b0
 
 ## What you get
 

@@ -12,9 +12,9 @@ A ticket marked Closed or Done does not count as proof of a fix.
 
 ## Intro video
 
-A 2 minute 13 second introduction with voice-over: how the skill works, what you need, two made-up examples and what it is not for.
+A 3 minute 2 second introduction with voice-over: how the skill works, what you need, two made-up examples and what it is not for.
 
-https://github.com/user-attachments/assets/c7fb08e3-59f4-43d8-959b-b99a9058caf2
+https://github.com/user-attachments/assets/57519d45-c57f-45b3-a6d9-382330cc33e6
 
 ## Blog post
 

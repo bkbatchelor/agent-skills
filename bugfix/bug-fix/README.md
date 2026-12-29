@@ -12,9 +12,9 @@ You get:
 
 ## Intro video
 
-A 2 minute 12 second introduction with voice-over: how the skill works, what you need, two made-up examples and what it is not for.
+A 2 minute 48 second introduction with voice-over: how the skill works, what you need, two made-up examples and what it is not for.
 
-https://github.com/user-attachments/assets/1d4e0659-b48e-4d47-a5e9-e53b905dc0ab
+https://github.com/user-attachments/assets/40318d09-7e5f-4f40-8a1b-663b8405e9f5
 
 ## Blog post
 

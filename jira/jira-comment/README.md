@@ -6,9 +6,9 @@ A longer plain-English write-up with a made-up worked example: [Post a comment o
 
 ## Intro video
 
-A 2 minute 14 second introduction with voice-over: what the skill does, how it works and what you get.
+A 2 minute 58 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/b036f1e0-e2bf-49d9-8961-822a78b74b38
+https://github.com/user-attachments/assets/f4fa5f07-7126-4e27-a2c5-1638afb5e7eb
 
 ## Install
 
