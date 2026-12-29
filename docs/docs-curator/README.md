@@ -8,7 +8,7 @@ The skill finds duplicates and outdated revisions. It flags documents that contr
 
 A 2 minute 56 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/b68b3122-ff91-41b4-b568-9ba0178536f1
+https://github.com/user-attachments/assets/3a61ff6a-645c-4ee7-8465-1d4a2bec4ddc
 
 ## Blog post
 
