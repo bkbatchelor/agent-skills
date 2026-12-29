@@ -4,9 +4,9 @@ Saves one or more Jira Cloud issues to local folders, one folder per issue key. 
 
 ## Intro video
 
-A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 2 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/6077fa47-7033-42db-8e73-c2c40f9d8ac1
+https://github.com/user-attachments/assets/9b25e7c7-5239-4dbe-8670-9fc3b48e25df
 
 A longer plain-English write-up with a made-up worked example: [Save a Jira ticket to a folder on your computer, without an API token](../../blog/jira-archive.md).
 

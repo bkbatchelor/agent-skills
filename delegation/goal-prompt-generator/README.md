@@ -4,9 +4,9 @@ Turns an implementation plan or task description into a goal prompt. A goal prom
 
 ## Intro video
 
-A 2 minute introduction with voice-over: what the skill does, how it works, what you get and two made-up examples.
+A 2 minute 43 second introduction with voice-over: what the skill does, how it works, what you get and two made-up examples.
 
-https://github.com/user-attachments/assets/55f657de-2f44-4ad0-b209-3739f33a2435
+https://github.com/user-attachments/assets/54414644-5dc4-479b-9d00-c961b5888fec
 
 ## Blog post
 

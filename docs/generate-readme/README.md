@@ -4,9 +4,9 @@ Writes and updates README files. A README is the front page of a project. It exp
 
 ## Intro video
 
-A 2 minute 20 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 8 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/f60c7c5f-7050-4399-b007-4d2904aa9a4b
+https://github.com/user-attachments/assets/a10b79df-3e31-406f-8265-254543900db7
 
 ## Blog post
 

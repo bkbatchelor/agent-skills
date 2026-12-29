@@ -6,9 +6,9 @@ A longer plain-English write-up of what the skill does, with a made-up worked ex
 
 ## Intro video
 
-A 2 minute 27 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 25 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/08b82d42-ac64-42d6-90d2-c718f7c50b37
+https://github.com/user-attachments/assets/9fc6e84e-4681-4234-a9ec-74272d94ed10
 
 ## Install
 

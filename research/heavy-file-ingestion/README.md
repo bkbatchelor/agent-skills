@@ -6,9 +6,9 @@ Analysis then reads the converted files, never the original file.
 
 ## Intro video
 
-A 2 minute 18 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 31 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/89c35c09-ee2e-4c9b-813f-e17d32cc5f4c
+https://github.com/user-attachments/assets/5bbff039-3151-4179-b4e9-c9f877be5551
 
 ## Blog post
 

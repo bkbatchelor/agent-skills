@@ -10,9 +10,9 @@ You get:
 
 ## Intro video
 
-A 2 minute 26 second introduction with voice-over: how a run works, what you need, what you get, two made-up examples and what it is not for.
+A 2 minute 59 second introduction with voice-over: how a run works, what you need, what you get, two made-up examples and what it is not for.
 
-https://github.com/user-attachments/assets/eba5b8fe-0a2c-4a15-86fe-44949f6eb529
+https://github.com/user-attachments/assets/b21d5669-10eb-4eec-9b2f-e824df005920
 
 ## Blog post
 

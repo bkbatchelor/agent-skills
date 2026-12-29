@@ -6,9 +6,9 @@ The other session is called the **delegate** in this document. Your own agent is
 
 ## Intro video
 
-A 2 minute 20 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 21 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/eb52f0bf-f41a-4635-92d8-a0d6e8853dc8
+https://github.com/user-attachments/assets/c1b407c8-73cd-4d61-bafa-ffb7496f336e
 
 ## Blog post
 
