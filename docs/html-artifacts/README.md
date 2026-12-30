@@ -4,9 +4,9 @@ Turns dense or visual output into one web page file. You open the file in a brow
 
 ## Intro video
 
-A 3 minute 20 second introduction with voice-over: what the skill does, how it works and what you get.
+A 3 minute 29 second introduction with voice-over: what the skill does, how it works and what you get.
 
-https://github.com/user-attachments/assets/f9763171-98c9-477d-b57f-acc18adafbc8
+https://github.com/user-attachments/assets/7f3f2061-2b68-4691-b36c-5a9bf786f372
 
 ## Blog post
 
