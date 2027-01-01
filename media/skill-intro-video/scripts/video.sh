@@ -129,7 +129,7 @@ shrink() {
   [[ -f $in ]] || die "$in not found; run render first"
   keep "$out"
   for crf in 26 30 34; do
-    flock /tmp/explainroo.lock ffmpeg -nostdin -loglevel error -y -i "$in" \
+    flock /tmp/ffmpeg.lock ffmpeg -nostdin -loglevel error -y -i "$in" \
       -c:v libx264 -preset slow -crf "$crf" -pix_fmt yuv420p \
       -c:a aac -b:a 128k -movflags +faststart "$out"
     if (($(stat -c %s "$out") < max_bytes)); then echo "$out"; return; fi
@@ -146,7 +146,7 @@ badge() { # badge <in> <out> <image> <crf> <audio-args...>
   t=$(((h * 120 + 540) / 1080)); b=$(((h * 2 + 540) / 1080)); m=$(((h * 32 + 540) / 1080))
   ((b >= 1)) || b=1
   i=$((t - 2 * b))
-  flock /tmp/explainroo.lock ffmpeg -nostdin -loglevel error -y -i "$in" -loop 1 -i "$img" -filter_complex "
+  flock /tmp/ffmpeg.lock ffmpeg -nostdin -loglevel error -y -i "$in" -loop 1 -i "$img" -filter_complex "
     [1:v]scale=$i:$i,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(hypot(X-$i/2,Y-$i/2),$i/2),255,0)'[logo];
     color=c=0x22d3ee:s=${t}x$t,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(hypot(X-$t/2,Y-$t/2),$t/2),255,0)'[ring];
     [ring][logo]overlay=$b:$b[badge];

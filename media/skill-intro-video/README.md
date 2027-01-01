@@ -82,7 +82,7 @@ The script behind the exact steps can also be run in a terminal, from the skill 
 |---------|--------------|
 | `scripts/video.sh new <skill-name> <host/owner/repo>` | Creates a new video folder from the template and prints its path |
 | `scripts/video.sh estimate <folder>` | Estimates word count and narration length from `script.md` |
-| `scripts/video.sh render <folder>` | Synthesizes local Kokoro narration + ambient music + SRT/VTT captions and renders the 1080p MP4 and contact sheet (serialized with `flock /tmp/explainroo.lock`) |
+| `scripts/video.sh render <folder>` | Synthesizes local Kokoro narration + ambient music + SRT/VTT captions and renders the 1080p MP4 and contact sheet (serialized with `flock /tmp/ffmpeg.lock`) |
 | `scripts/video.sh sheet <folder>` | Makes one picture (`out/sheet.png`) with labeled scene frames |
 | `scripts/video.sh shrink <folder>` | Makes the copy under 10 MB (`out/intro-github.mp4`) |
 | `scripts/video.sh logo <folder> <image>` | Off unless you run it. Adds your image as a round badge, with a cyan ring, in the lower right. Writes `video-logo.mp4` and, if `shrink` was run, `intro-github-logo.mp4` (still under 10 MB). The plain render and the audio are untouched. Warns if the corner is busy. |

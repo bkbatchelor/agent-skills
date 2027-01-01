@@ -420,10 +420,10 @@ def build_audio(root: Path, models_dir: Path, voice: str, speed: float) -> None:
     master_wav = audio_dir / "master.wav"
     sf.write(str(raw_wav), mix, SR, subtype="PCM_24")
 
-    print("Normalizing master audio with ffmpeg under flock /tmp/explainroo.lock...")
+    print("Normalizing master audio with ffmpeg under flock /tmp/ffmpeg.lock...")
     cmd = [
         "flock",
-        "/tmp/explainroo.lock",
+        "/tmp/ffmpeg.lock",
         "ffmpeg",
         "-y",
         "-v",
