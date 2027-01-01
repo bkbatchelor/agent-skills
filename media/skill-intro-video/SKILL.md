@@ -23,7 +23,7 @@ Skip when the video is about a whole project or another topic, or the user only 
 - Python 3.12+ (or `uv`), `ffmpeg`, `ffprobe`, `flock`, ImageMagick (`magick`), and Chrome or Chromium. No API key is needed.
 - `gh`, only for reading issues, opening and merging a pull request, and checking merge and issue state.
 
-`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. On first render, it sets up one shared runtime cache (`~/.cache/skill-intro-video/`, override with `SKILL_VIDEO_RUNTIME`) with a Python `.venv` (`kokoro-onnx`, `soundfile`, `numpy`, `pillow`, `playwright`) and the local Kokoro ONNX voice model (`af_heart`). Every FFmpeg render/encode runs under `flock /tmp/explainroo.lock`.
+`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. On first render, it sets up one shared runtime cache (`~/.cache/skill-intro-video/`, override with `SKILL_VIDEO_RUNTIME`) with a Python `.venv` (`kokoro-onnx`, `soundfile`, `numpy`, `pillow`, `playwright`) and the local Kokoro ONNX voice model (`af_heart`). Every FFmpeg render/encode runs under `flock /tmp/ffmpeg.lock`.
 
 ## AFK mode
 
@@ -196,18 +196,34 @@ Keep examples in an `example/` folder beside `video/`, and pictures in `video/as
 
 **AFK:** do not run such an example; use a labeled made-up one. The exception is an action the user named and allowed in their request. A general "do whatever you need" does not count.
 
-Read every screenshot before using it. Then replace the placeholders in `scenes.html` (linked to the shared dark glassmorphic/neon `theme.css`), keeping its scene IDs (`scene-<name>`) and `[#markers]` in step with `script.md`. The closing slide (`scene-end`) displays the borderless, transparent-background neon logo (`./assets/logo.png`).
+Read every screenshot before using it. Then replace the placeholders in `scenes.html` (linked to the shared dark glassmorphic/neon `theme.css`), keeping its scene IDs (`scene-<name>`) and `[#markers]` in step with `script.md`. The closing slide (`scene-end`) displays the borderless, transparent-background neon logo (`./assets/logo.png`); run `scripts/video.sh recolor-logo <folder>` (optionally with `--primary #hex --secondary #hex`) to palette-match it to the video's colors via HSV hue remapping.
 
-### 5. Render and review
+### 5. Preview, render, and verify
+
+First synthesize narration and inspect a fast preview contact sheet before running the full 30fps render:
 
 ```bash
-scripts/video.sh render <folder>
+scripts/video.sh audio <folder>
 scripts/video.sh sheet <folder>
 ```
 
-`render` synthesizes local Kokoro ONNX narration (`af_heart`, `0.98` speed), subtle procedural ambient music and UI transition cues, external `out/video.srt` and `out/video.vtt` captions, `out/sheet.png`, and the 1080p 30fps `out/video.mp4` (keeping older renders as `video.prev-N.mp4`).
+`audio` synthesizes local Kokoro ONNX narration (`af_heart`, `0.98` speed), subtle procedural ambient music and UI transition cues, `audio/timeline.json`, and external `out/video.srt` and `out/video.vtt` captions. `sheet` renders `out/sheet.png` sampling every scene (and any sub-states returned by `window.getSheetSamples`). Read `out/sheet.png` for clipped, colliding, poorly wrapped, or unlabeled made-up content, and fix layout issues before rendering.
 
-Read the contact sheet (`out/sheet.png`) for clipped, colliding or unreadable content. Fix every error, and fix warnings or explain why they stand.
+Then run the full 1080p 30fps render and automated verification gates:
+
+```bash
+scripts/video.sh render <folder>
+scripts/video.sh verify <folder>
+```
+
+`render` produces `out/video.mp4` (reusing up-to-date audio and keeping older renders as `video.prev-N.mp4`) and refreshes `out/sheet.png`. `verify` checks all four gates:
+
+1. All 4 artifacts exist and are non-empty (`out/video.mp4`, `out/video.srt`, `out/video.vtt`, `out/sheet.png`).
+2. `ffprobe` confirms `h264`, `yuv420p`, `1920x1080`, `30/1`, `aac`, `48000` Hz, stereo (`2` channels), and target duration (~110–165 s).
+3. `ffmpeg -af volumedetect` confirms `mean_volume` between `-24 dB` and `-10 dB` and `max_volume <= 0.0 dB`.
+4. `out/video.srt` and `out/video.vtt` contain no raw `[#marker]` or `{display|spoken}` syntax.
+
+Fix every error, and fix warnings or explain why they stand.
 
 **Gate: show the output layout with every row filled in except the GitHub-formatted video, which is `not available yet`. Wait for approval.** A contact sheet is not the same as watching the video; say so.
 

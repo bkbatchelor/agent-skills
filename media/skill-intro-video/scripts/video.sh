@@ -2,8 +2,11 @@
 # Exact, repeatable steps for a skill introduction video (Playwright + Kokoro ONNX).
 #   video.sh new <skill-name> [repo-url]  create a video folder (never overwrites); prints its path
 #   video.sh estimate <folder>            estimate word count and duration from script.md
-#   video.sh render <folder>              synthesize audio + render 1080p MP4 + sheet + SRT/VTT
-#   video.sh sheet <folder>               contact sheet of scene frames; prints its path
+#   video.sh audio <folder>               synthesize Kokoro narration + ambient mix + SRT/VTT + timeline.json
+#   video.sh sheet <folder>               preview contact sheet of scene frames; prints its path
+#   video.sh render <folder>              render 1080p MP4 + sheet (runs audio first if missing or stale)
+#   video.sh verify <folder> [opts]       run ffprobe, volumedetect, artifact, and caption syntax checks
+#   video.sh recolor-logo <folder> [opts] palette-match assets/logo.png via HSV hue remapping
 #   video.sh shrink <folder>              copy under 10 MB for GitHub; prints its path
 #   video.sh logo <folder> <image>        optional round badge in lower right; prints the paths
 #   video.sh default-logo <folder>        optional round badge with the default neon logo
@@ -14,6 +17,7 @@ here=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 template=$here/../references/template
 base=${SKILL_VIDEO_DIR:-$HOME/.ai_videos}
 runtime=${SKILL_VIDEO_RUNTIME:-$HOME/.cache/skill-intro-video}
+lock=${SKILL_VIDEO_LOCK:-/tmp/ffmpeg.lock}
 max_bytes=${SKILL_VIDEO_MAX_BYTES:-10000000}
 
 KOKORO_MODEL_URL="https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx"
@@ -88,6 +92,16 @@ estimate() {
   python3 "$here/build_audio.py" "$1" --estimate
 }
 
+audio() {
+  need ffmpeg; need flock
+  if grep -nE 'SKILL-NAME|REPO-URL|EXAMPLE REQUEST|QUESTION THE VIEWER' \
+    "$1/script.md" >&2; then
+    die "replace the placeholders listed above"
+  fi
+  ensure_runtime
+  "$runtime/.venv/bin/python" "$here/build_audio.py" "$1" --models-dir "$runtime/models"
+}
+
 render() {
   need ffmpeg; need flock
   if grep -nE 'SKILL-NAME|REPO-URL|EXAMPLE REQUEST|QUESTION THE VIEWER' \
@@ -96,8 +110,24 @@ render() {
   fi
   ensure_runtime
   keep "$1/out/video.mp4"
-  "$runtime/.venv/bin/python" "$here/build_audio.py" "$1" --models-dir "$runtime/models"
+  if [[ ! -f $1/audio/timeline.json || ! -f $1/audio/master.wav || $1/script.md -nt $1/audio/timeline.json ]]; then
+    "$runtime/.venv/bin/python" "$here/build_audio.py" "$1" --models-dir "$runtime/models"
+  fi
   "$runtime/.venv/bin/python" "$here/render_video.py" "$1"
+}
+
+verify() {
+  need python3; need ffmpeg; need ffprobe
+  local folder=$1; shift
+  python3 "$here/verify_video.py" "$folder" "$@"
+}
+
+recolor-logo() {
+  local folder=$1; shift
+  ensure_runtime
+  local dst=$folder/assets/logo.png
+  keep "$dst"
+  "$runtime/.venv/bin/python" "$here/recolor_logo.py" "$template/logo.png" "$dst" "$@"
 }
 
 duration() { ffprobe -v error -show_entries format=duration -of csv=p=0 "$1"; }
@@ -129,7 +159,7 @@ shrink() {
   [[ -f $in ]] || die "$in not found; run render first"
   keep "$out"
   for crf in 26 30 34; do
-    flock /tmp/explainroo.lock ffmpeg -nostdin -loglevel error -y -i "$in" \
+    flock "$lock" ffmpeg -nostdin -loglevel error -y -i "$in" \
       -c:v libx264 -preset slow -crf "$crf" -pix_fmt yuv420p \
       -c:a aac -b:a 128k -movflags +faststart "$out"
     if (($(stat -c %s "$out") < max_bytes)); then echo "$out"; return; fi
@@ -146,7 +176,7 @@ badge() { # badge <in> <out> <image> <crf> <audio-args...>
   t=$(((h * 120 + 540) / 1080)); b=$(((h * 2 + 540) / 1080)); m=$(((h * 32 + 540) / 1080))
   ((b >= 1)) || b=1
   i=$((t - 2 * b))
-  flock /tmp/explainroo.lock ffmpeg -nostdin -loglevel error -y -i "$in" -loop 1 -i "$img" -filter_complex "
+  flock "$lock" ffmpeg -nostdin -loglevel error -y -i "$in" -loop 1 -i "$img" -filter_complex "
     [1:v]scale=$i:$i,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(hypot(X-$i/2,Y-$i/2),$i/2),255,0)'[logo];
     color=c=0x22d3ee:s=${t}x$t,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lt(hypot(X-$t/2,Y-$t/2),$t/2),255,0)'[ring];
     [ring][logo]overlay=$b:$b[badge];
@@ -194,11 +224,11 @@ logo() {
 default-logo() { logo "$1" "$template/logo.png"; }
 
 cmd=${1:-}
-[[ $# -ge 2 ]] || die "usage: video.sh new|estimate|render|sheet|shrink|logo|default-logo <name or folder>"
+[[ $# -ge 2 ]] || die "usage: video.sh new|estimate|audio|sheet|render|verify|recolor-logo|shrink|logo|default-logo <name or folder>"
 shift
 case $cmd in
   new) new "$@" ;;
-  estimate | render | sheet | shrink | logo | default-logo)
+  estimate | audio | sheet | render | verify | recolor-logo | shrink | logo | default-logo)
     [[ -d $1 ]] || die "$1 is not a folder"
     folder=$(realpath "$1"); shift
     "$cmd" "$folder" "$@" ;;

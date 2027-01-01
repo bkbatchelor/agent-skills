@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -420,10 +421,11 @@ def build_audio(root: Path, models_dir: Path, voice: str, speed: float) -> None:
     master_wav = audio_dir / "master.wav"
     sf.write(str(raw_wav), mix, SR, subtype="PCM_24")
 
-    print("Normalizing master audio with ffmpeg under flock /tmp/explainroo.lock...")
+    lock_file = os.environ.get("SKILL_VIDEO_LOCK", "/tmp/ffmpeg.lock")
+    print(f"Normalizing master audio with ffmpeg under flock {lock_file}...")
     cmd = [
         "flock",
-        "/tmp/explainroo.lock",
+        lock_file,
         "ffmpeg",
         "-y",
         "-v",

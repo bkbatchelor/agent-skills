@@ -2,7 +2,7 @@
 """
 Deterministic 1920x1080 30fps renderer for skill-intro-video.
 Drives Headless Chromium via Playwright CDP, pipes frames directly into
-ffmpeg under flock /tmp/explainroo.lock, and generates out/sheet.png.
+ffmpeg under flock /tmp/ffmpeg.lock, and generates out/sheet.png.
 
 Usage:
   render_video.py <video-folder> [--sheet-only]
@@ -14,6 +14,7 @@ import argparse
 import base64
 import io
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -89,9 +90,10 @@ def render_mp4(page, cdp, timeline: dict, master_wav: Path, video_out: Path) -> 
     total_frames = int(timeline["total_frames"])
     video_out.parent.mkdir(parents=True, exist_ok=True)
 
+    lock_file = os.environ.get("SKILL_VIDEO_LOCK", "/tmp/ffmpeg.lock")
     cmd = [
         "flock",
-        "/tmp/explainroo.lock",
+        lock_file,
         "ffmpeg",
         "-y",
         "-v",
