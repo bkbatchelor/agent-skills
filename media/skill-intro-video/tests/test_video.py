@@ -63,7 +63,7 @@ class VideoScript(unittest.TestCase):
         subprocess.run(
             [
                 "flock",
-                "/tmp/explainroo.lock",
+                "/tmp/ffmpeg.lock",
                 "ffmpeg",
                 "-loglevel",
                 "error",
@@ -95,7 +95,7 @@ class VideoScript(unittest.TestCase):
         subprocess.run(
             [
                 "flock",
-                "/tmp/explainroo.lock",
+                "/tmp/ffmpeg.lock",
                 "ffmpeg",
                 "-loglevel",
                 "error",
@@ -170,7 +170,7 @@ class VideoScript(unittest.TestCase):
         subprocess.run(
             [
                 "flock",
-                "/tmp/explainroo.lock",
+                "/tmp/ffmpeg.lock",
                 "ffmpeg",
                 "-loglevel",
                 "error",

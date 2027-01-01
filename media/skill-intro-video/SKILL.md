@@ -3,7 +3,7 @@ name: skill-intro-video
 description: >-
   Use when the user asks for an intro, introduction or explainer video about an agent skill, or an issue asks for one. Makes a narrated 1080p MP4 of about 2 minutes for one skill with Playwright, local Kokoro ONNX voice, and HTML/CSS scenes, with script and video approval (AFK mode runs unattended), and can add it to the skill's README in a pull request. Not for videos about whole projects or other topics.
 metadata:
-  version: 1.4.0
+  version: 1.4.1
   author: Brian Batchelor
   tags: [video, explainer, documentation, skills]
 ---
@@ -23,7 +23,7 @@ Skip when the video is about a whole project or another topic, or the user only 
 - Python 3.12+ (or `uv`), `ffmpeg`, `ffprobe`, `flock`, ImageMagick (`magick`), and Chrome or Chromium. No API key is needed.
 - `gh`, only for reading issues, opening and merging a pull request, and checking merge and issue state.
 
-`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. On first render, it sets up one shared runtime cache (`~/.cache/skill-intro-video/`, override with `SKILL_VIDEO_RUNTIME`) with a Python `.venv` (`kokoro-onnx`, `soundfile`, `numpy`, `pillow`, `playwright`) and the local Kokoro ONNX voice model (`af_heart`). Every FFmpeg render/encode runs under `flock /tmp/explainroo.lock`.
+`scripts/video.sh` is in this skill's folder. Call it by the absolute path of the directory this SKILL.md was loaded from. On first render, it sets up one shared runtime cache (`~/.cache/skill-intro-video/`, override with `SKILL_VIDEO_RUNTIME`) with a Python `.venv` (`kokoro-onnx`, `soundfile`, `numpy`, `pillow`, `playwright`) and the local Kokoro ONNX voice model (`af_heart`). Every FFmpeg render/encode runs under `flock /tmp/ffmpeg.lock`.
 
 ## AFK mode
 
