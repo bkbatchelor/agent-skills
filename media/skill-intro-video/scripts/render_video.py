@@ -14,6 +14,7 @@ import argparse
 import base64
 import io
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -89,9 +90,10 @@ def render_mp4(page, cdp, timeline: dict, master_wav: Path, video_out: Path) -> 
     total_frames = int(timeline["total_frames"])
     video_out.parent.mkdir(parents=True, exist_ok=True)
 
+    lock_file = os.environ.get("SKILL_VIDEO_LOCK", "/tmp/ffmpeg.lock")
     cmd = [
         "flock",
-        "/tmp/ffmpeg.lock",
+        lock_file,
         "ffmpeg",
         "-y",
         "-v",

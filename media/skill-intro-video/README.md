@@ -82,8 +82,11 @@ The script behind the exact steps can also be run in a terminal, from the skill 
 |---------|--------------|
 | `scripts/video.sh new <skill-name> <host/owner/repo>` | Creates a new video folder from the template and prints its path |
 | `scripts/video.sh estimate <folder>` | Estimates word count and narration length from `script.md` |
-| `scripts/video.sh render <folder>` | Synthesizes local Kokoro narration + ambient music + SRT/VTT captions and renders the 1080p MP4 and contact sheet (serialized with `flock /tmp/ffmpeg.lock`) |
-| `scripts/video.sh sheet <folder>` | Makes one picture (`out/sheet.png`) with labeled scene frames |
+| `scripts/video.sh audio <folder>` | Synthesizes local Kokoro narration + ambient music + SRT/VTT captions + `audio/timeline.json` (serialized with `flock /tmp/ffmpeg.lock`) |
+| `scripts/video.sh sheet <folder>` | Makes a fast preview contact sheet (`out/sheet.png`) with labeled scene frames before the full render |
+| `scripts/video.sh render <folder>` | Renders the 1080p 30fps MP4 and contact sheet (runs `audio` first if missing or stale; serialized with `flock /tmp/ffmpeg.lock`) |
+| `scripts/video.sh verify <folder>` | Runs automated `ffprobe`, `volumedetect`, 4-artifact, and caption-syntax verification gates |
+| `scripts/video.sh recolor-logo <folder>` | Palette-matches `assets/logo.png` for the closing slide via HSV hue remapping (`--primary #hex`, `--secondary #hex`) |
 | `scripts/video.sh shrink <folder>` | Makes the copy under 10 MB (`out/intro-github.mp4`) |
 | `scripts/video.sh logo <folder> <image>` | Off unless you run it. Adds your image as a round badge, with a cyan ring, in the lower right. Writes `video-logo.mp4` and, if `shrink` was run, `intro-github-logo.mp4` (still under 10 MB). The plain render and the audio are untouched. Warns if the corner is busy. |
 | `scripts/video.sh default-logo <folder>` | The same as `logo`, using the neon terminal-box logo in `references/template/logo.png` |
@@ -96,6 +99,8 @@ The script behind the exact steps can also be run in a terminal, from the skill 
 | `scripts/video.sh` | The commands above and shared runtime cache setup |
 | `scripts/build_audio.py` | Local Kokoro ONNX voice, ambient music bed, UI cues, timeline and SRT/VTT captions |
 | `scripts/render_video.py` | Deterministic 1080p 30fps Playwright CDP renderer and contact sheet generator |
+| `scripts/recolor_logo.py` | HSV hue remapper to palette-match the closing slide's neon logo |
+| `scripts/verify_video.py` | Automated `ffprobe`, loudness, artifact, and caption-syntax verification gates |
 | `references/template/script.md` | Narration outline |
 | `references/template/scenes.html` | Starter HTML/CSS scenes and timeline engine |
 | `references/template/theme.css` | Shared dark glassmorphic/neon design system |

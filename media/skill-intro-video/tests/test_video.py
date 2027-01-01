@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "video.sh"
+RECOLOR_SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "recolor_logo.py"
+LOCK_FILE = os.environ.get("SKILL_VIDEO_LOCK", "/tmp/ffmpeg.lock")
 
 
 class VideoScript(unittest.TestCase):
@@ -57,13 +59,18 @@ class VideoScript(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("placeholders", result.stderr)
 
+    def test_audio_refuses_placeholders(self):
+        result = self.run_script("audio", str(self.new("my-skill")))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("placeholders", result.stderr)
+
     @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("magick"), "needs ffmpeg and magick")
     def test_sheet_and_shrink(self):
         folder = self.new("my-skill")
         subprocess.run(
             [
                 "flock",
-                "/tmp/ffmpeg.lock",
+                LOCK_FILE,
                 "ffmpeg",
                 "-loglevel",
                 "error",
@@ -95,7 +102,7 @@ class VideoScript(unittest.TestCase):
         subprocess.run(
             [
                 "flock",
-                "/tmp/ffmpeg.lock",
+                LOCK_FILE,
                 "ffmpeg",
                 "-loglevel",
                 "error",
@@ -170,7 +177,7 @@ class VideoScript(unittest.TestCase):
         subprocess.run(
             [
                 "flock",
-                "/tmp/ffmpeg.lock",
+                LOCK_FILE,
                 "ffmpeg",
                 "-loglevel",
                 "error",
@@ -185,6 +192,98 @@ class VideoScript(unittest.TestCase):
         result = self.run_script("default-logo", str(folder))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("WARN: the badge corner is busy", result.stderr)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "needs ffmpeg and ffprobe")
+    def test_verify_gates_pass_and_catch_failures(self):
+        folder = self.new("my-skill")
+        out = folder / "out"
+        subprocess.run(
+            [
+                "flock",
+                LOCK_FILE,
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=0x0f172a:s=1920x1080:r=30:d=2",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:sample_rate=48000:duration=2",
+                "-af",
+                "volume=6dB,aformat=channel_layouts=stereo",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-r",
+                "30",
+                "-c:a",
+                "aac",
+                "-ar",
+                "48000",
+                "-ac",
+                "2",
+                "-shortest",
+                str(out / "video.mp4"),
+            ],
+            check=True,
+        )
+        (out / "video.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nClean caption.\n", encoding="utf-8")
+        (out / "video.vtt").write_text("WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nClean caption.\n", encoding="utf-8")
+        shutil.copy(SCRIPT.parents[1] / "references" / "template" / "logo.png", out / "sheet.png")
+
+        ok = self.run_script("verify", str(folder), "--min-duration", "1", "--max-duration", "10")
+        self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+        self.assertIn("ALL VERIFICATION GATES PASSED", ok.stdout)
+
+        # Raw marker syntax in SRT must fail.
+        (out / "video.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nHello [#bad] world.\n", encoding="utf-8")
+        bad_marker = self.run_script("verify", str(folder), "--min-duration", "1", "--max-duration", "10")
+        self.assertNotEqual(bad_marker.returncode, 0)
+        self.assertIn("raw marker syntax", bad_marker.stderr)
+
+        # Raw {display|spoken} syntax in VTT must fail.
+        (out / "video.srt").write_text("1\n00:00:00,000 --> 00:00:02,000\nClean.\n", encoding="utf-8")
+        (out / "video.vtt").write_text("WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nUse {QA|Q-A}.\n", encoding="utf-8")
+        bad_spoken = self.run_script("verify", str(folder), "--min-duration", "1", "--max-duration", "10")
+        self.assertNotEqual(bad_spoken.returncode, 0)
+        self.assertIn("{display|spoken}", bad_spoken.stderr)
+
+        # Missing artifact must fail.
+        (out / "sheet.png").unlink()
+        missing = self.run_script("verify", str(folder), "--min-duration", "1", "--max-duration", "10")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("missing artifact", missing.stderr)
+
+    def test_recolor_logo_preserves_alpha_and_remaps_hues(self):
+        runtime_py = Path(os.environ.get("SKILL_VIDEO_RUNTIME", str(Path.home() / ".cache" / "skill-intro-video"))) / ".venv" / "bin" / "python"
+        py = str(runtime_py) if runtime_py.is_file() else "python3"
+        probe = subprocess.run([py, "-c", "import numpy, PIL"], capture_output=True)
+        if probe.returncode != 0:
+            self.skipTest("needs numpy and Pillow")
+        src = SCRIPT.parents[1] / "references" / "template" / "logo.png"
+        dst = self.base / "recolored.png"
+        res = subprocess.run([py, str(RECOLOR_SCRIPT), str(src), str(dst)], capture_output=True, text=True)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertTrue(dst.is_file())
+        check = subprocess.run(
+            [
+                py,
+                "-c",
+                f"from PIL import Image; import numpy as np; "
+                f"a = np.asarray(Image.open({str(src)!r}).convert('RGBA')); "
+                f"b = np.asarray(Image.open({str(dst)!r}).convert('RGBA')); "
+                f"assert a.shape == b.shape; "
+                f"assert np.array_equal(a[..., 3], b[..., 3]), 'alpha changed'; "
+                f"assert not np.array_equal(a[..., :3], b[..., :3]), 'rgb unchanged'",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(check.returncode, 0, check.stderr)
 
 
 if __name__ == "__main__":
